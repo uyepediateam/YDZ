@@ -1,6 +1,5 @@
-import { User, Product, Order, Channel, AuditLog } from '@/types';
+import { User, Product, Order, Channel, AuditLog, Expense, Withdrawal } from '@/types';
 import { encryptField } from '@/lib/crypto';
-import { v4 as uuidv4 } from 'uuid';
 
 // Initial Mock Data
 export const MOCK_USERS: User[] = [
@@ -91,7 +90,7 @@ export const MOCK_PRODUCTS: Product[] = [
   {
     id: 'prod-3',
     type: 'DIGITAL_SERVICE',
-    game_title: 'Service', // Placeholder for unified type compatibility
+    game_title: 'Service',
     service_name: 'Gmail Aged 2018',
     category: 'Gmail Aged',
     delivery_method: 'INSTANT',
@@ -114,7 +113,7 @@ export const MOCK_ORDERS: Order[] = [
     profit: 70,
     margin_percent: 140,
     fees_breakdown: { marketplace_fee: 0, flat_fee: 0, ads_fee: 0, withdrawal_fee: 0, tax: 0 },
-    created_at: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+    created_at: new Date(Date.now() - 86400000).toISOString(),
     created_by: 'user-admin-1',
     product_snapshot: { game_title: 'Clash of Clans', account_id: 'COC-8821' }
   }
@@ -129,3 +128,17 @@ export const MOCK_AUDIT_LOGS: AuditLog[] = [
     timestamp: new Date().toISOString()
   }
 ];
+
+export const MOCK_EXPENSES: Expense[] = [
+    {
+        id: 'exp-1',
+        title: 'Vercel Subscription',
+        category: 'SOFTWARE',
+        amount: 20.00,
+        date: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+        created_by: 'user-admin-1',
+        created_at: new Date().toISOString()
+    }
+];
+
+export const MOCK_WITHDRAWALS: Withdrawal[] = [];
