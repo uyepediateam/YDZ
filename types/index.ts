@@ -25,9 +25,9 @@ export type ProductStatus = 'READY' | 'SOLD' | 'HOLD';
 export interface Product {
   id: string;
   type: ProductType;
-  game_title: string; // Required for unified model, but can be "N/A" or Service Category for services
+  game_title: string;
   category: string;
-  subcategory?: string; // For Account Package or Service Category
+  subcategory?: string;
 
   // Account Specific
   account_id?: string;
@@ -38,7 +38,7 @@ export interface Product {
   // Item Specific
   item_name?: string;
   sku?: string;
-  stock_quantity?: number; // For Items
+  stock_quantity?: number;
 
   // Service Specific
   service_name?: string;
@@ -50,7 +50,7 @@ export interface Product {
 
   supplier: string;
   notes_enc?: string;
-  product_variables?: Record<string, any>; // JSON for Gems, Rank, etc.
+  product_variables?: Record<string, unknown>;
 
   status: ProductStatus;
   created_at: string;
@@ -59,15 +59,14 @@ export interface Product {
 
 export interface Order {
   id: string;
-  customer_name?: string; // Optional for manual entry
+  customer_name?: string;
   channel_id: string;
-  product_id?: string; // Nullable if manual custom sale
-  product_snapshot?: any; // JSON snapshot of product at time of sale
+  product_id?: string;
+  product_snapshot?: any; // Using any to avoid complex recursive type issues with Snapshot
 
   quantity: number;
   sold_price: number;
 
-  // Financials calculated at time of sale
   net_revenue: number;
   profit: number;
   margin_percent: number;
@@ -80,14 +79,37 @@ export interface Order {
   };
 
   created_at: string;
-  created_by: string; // User ID
+  created_by: string;
 }
 
 export interface AuditLog {
   id: string;
   user_id: string;
-  action_type: 'LOGIN' | 'CREATE' | 'UPDATE' | 'DELETE' | 'REVEAL' | 'SALE';
-  target_entity: string; // e.g., "Product:123"
+  action_type: 'LOGIN' | 'CREATE' | 'UPDATE' | 'DELETE' | 'REVEAL' | 'SALE' | 'EXPENSE' | 'WITHDRAWAL';
+  target_entity: string;
   details?: string;
   timestamp: string;
+}
+
+export type ExpenseCategory = 'MARKETING' | 'SOFTWARE' | 'SALARIES' | 'OFFICE' | 'MISC';
+
+export interface Expense {
+  id: string;
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  date: string;
+  notes?: string;
+  created_by: string;
+  created_at: string;
+}
+
+export interface Withdrawal {
+  id: string;
+  channel_id: string;
+  amount: number;
+  date: string;
+  notes?: string;
+  created_by: string;
+  created_at: string;
 }
