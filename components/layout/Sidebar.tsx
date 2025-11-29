@@ -9,12 +9,11 @@ import {
   Package,
   ShoppingCart,
   Users,
-  BarChart3,
-  Settings,
-  LogOut,
   Box,
   CreditCard,
-  History
+  LogOut,
+  Settings,
+  UserCircle
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -28,12 +27,20 @@ const NAV_ITEMS = [
     { label: 'New Sale', href: '/dashboard/sales/new' },
     { label: 'History', href: '/dashboard/sales/history' },
   ]},
+  { label: 'Finance', href: '/dashboard/finance', icon: CreditCard, sub: [
+    { label: 'Overview', href: '/dashboard/finance' },
+    { label: 'Expenses', href: '/dashboard/finance/expenses' },
+    { label: 'Withdrawals', href: '/dashboard/finance/withdrawals' },
+  ]},
   { label: 'Channels', href: '/dashboard/channels', icon: Box },
-  { label: 'Finance', href: '/dashboard/finance', icon: CreditCard },
+  { label: 'Customers', href: '/dashboard/customers', icon: UserCircle },
   { label: 'Admin', href: '/dashboard/admin', icon: Users, sub: [
     { label: 'Staff', href: '/dashboard/admin/users' },
     { label: 'Audit Logs', href: '/dashboard/admin/logs' },
   ]},
+  { label: 'Settings', href: '/dashboard/settings/currency', icon: Settings, sub: [
+      { label: 'Currency', href: '/dashboard/settings/currency' }
+  ]}
 ];
 
 export function Sidebar() {
@@ -97,7 +104,7 @@ export function Sidebar() {
         </nav>
       </div>
       <div className="mt-auto p-4 border-t">
-          <form action="/actions/auth/logout" method="POST">
+          <form action="/api/auth/logout" method="POST">
              <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-destructive">
                <LogOut className="h-4 w-4" />
                Sign Out

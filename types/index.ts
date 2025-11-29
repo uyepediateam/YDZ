@@ -7,14 +7,35 @@ export interface User {
   created_at: string;
 }
 
+export type CurrencyCode = 'IDR' | 'USD' | 'SGD' | 'MYR' | 'PHP' | 'THB' | 'VND' | 'CNY';
+
+export interface CurrencyRate {
+  code: CurrencyCode;
+  rate_to_idr: number;
+  updated_by: string;
+  updated_at: string;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  marketplace_username?: string;
+  platform_source: string; // 'Itemku', 'Shopee', 'G2G', 'Direct'
+  whatsapp?: string;
+  notes?: string;
+  created_at: string;
+}
+
 export interface Channel {
   id: string;
   name: string;
   platform_type: 'MARKETPLACE' | 'SOCIAL' | 'DIRECT';
+  default_currency: CurrencyCode;
   marketplace_fee_percent: number;
   flat_fee: number;
   ads_fee_percent: number;
   withdrawal_fee: number;
+  withdrawal_fee_percent: number;
   tax_percent: number;
   is_active: boolean;
 }
@@ -25,9 +46,9 @@ export type ProductStatus = 'READY' | 'SOLD' | 'HOLD';
 export interface Product {
   id: string;
   type: ProductType;
-  game_title: string; // Required for unified model, but can be "N/A" or Service Category for services
+  game_title: string;
   category: string;
-  subcategory?: string; // For Account Package or Service Category
+  subcategory?: string;
 
   // Account Specific
   account_id?: string;
@@ -38,19 +59,22 @@ export interface Product {
   // Item Specific
   item_name?: string;
   sku?: string;
-  stock_quantity?: number; // For Items
+  stock_quantity?: number;
+  auto_delivery_flag?: boolean;
 
   // Service Specific
   service_name?: string;
   delivery_method?: 'INSTANT' | 'MANUAL';
 
   // Pricing
-  modal_price: number;
-  sell_price_recommendation: number;
+  buy_price_idr: number;
+  sale_price_original: number;
+  currency: CurrencyCode;
 
   supplier: string;
   notes_enc?: string;
-  product_variables?: Record<string, any>; // JSON for Gems, Rank, etc.
+  description?: string;
+  product_variables?: Record<string, unknown>;
 
   status: ProductStatus;
   created_at: string;
@@ -59,19 +83,38 @@ export interface Product {
 
 export interface Order {
   id: string;
-  customer_name?: string; // Optional for manual entry
+  customer_id?: string;
+  customer_name?: string;
   channel_id: string;
-  product_id?: string; // Nullable if manual custom sale
-  product_snapshot?: any; // JSON snapshot of product at time of sale
+  product_id?: string;
+  product_snapshot?: any;
+
+  status: 'PENDING' | 'PROCESSING' | 'DELIVERED' | 'COMPLETED' | 'CANCELLED';
+
+  // Currency & Amounts
+  currency: CurrencyCode;
+  original_amount: number;
+  exchange_rate_used: number;
 
   quantity: number;
-  sold_price: number;
 
-  // Financials calculated at time of sale
-  net_revenue: number;
-  profit: number;
+  // IDR Financials
+  final_sale_idr: number;
+
+  // Costs & Fees (in IDR)
+  cogs_idr: number;
+  platform_fee_idr: number;
+  ads_fee_idr: number;
+  tax_fee_idr: number;
+  misc_fee_idr: number;
+
+  net_revenue_idr: number;
+  net_profit_idr: number;
   margin_percent: number;
-  fees_breakdown: {
+
+  // Legacy / Compatibility (Optional if still referenced by older code)
+  sold_price?: number;
+  fees_breakdown?: {
     marketplace_fee: number;
     flat_fee: number;
     ads_fee: number;
@@ -80,14 +123,48 @@ export interface Order {
   };
 
   created_at: string;
-  created_by: string; // User ID
+  created_by: string;
 }
 
 export interface AuditLog {
   id: string;
   user_id: string;
-  action_type: 'LOGIN' | 'CREATE' | 'UPDATE' | 'DELETE' | 'REVEAL' | 'SALE';
-  target_entity: string; // e.g., "Product:123"
+  action_type: 'LOGIN' | 'CREATE' | 'UPDATE' | 'DELETE' | 'REVEAL' | 'SALE' | 'EXPENSE' | 'WITHDRAWAL' | 'SETTINGS';
+  target_entity: string;
   details?: string;
   timestamp: string;
+}
+
+export type ExpenseCategory = 'ADS' | 'PLATFORM_FEES' | 'TOOLS' | 'HOSTING' | 'SUPPLIER' | 'SALARIES' | 'OFFICE' | 'MISC';
+
+export interface Expense {
+  id: string;
+  title: string;
+  category: ExpenseCategory;
+
+  // Multi-currency
+  currency: CurrencyCode;
+  amount_original: number;
+  rate_used: number;
+  amount_idr: number;
+
+  date: string;
+  notes?: string;
+  created_by: string;
+  created_at: string;
+}
+
+export interface Withdrawal {
+  id: string;
+  channel_id: string;
+
+  amount_original: number;
+  currency: CurrencyCode;
+  rate_used: number;
+  amount_idr: number;
+
+  date: string;
+  notes?: string;
+  created_by: string;
+  created_at: string;
 }
