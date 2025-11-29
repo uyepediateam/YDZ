@@ -5,33 +5,105 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { MOCK_PRODUCTS } from '@/lib/db/mock-data';
+import { Product } from '@/types';
+import { getProducts, createProduct, deleteProduct } from '@/actions/inventory';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 export default function ServicesInventoryPage() {
   const [searchTerm, setSearchTerm] = React.useState('');
+  const [services, setServices] = React.useState<Product[]>([]);
+  const [isAddOpen, setIsAddOpen] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
 
-  const services = MOCK_PRODUCTS.filter(p => p.type === 'DIGITAL_SERVICE')
-    .filter(p => p.service_name?.toLowerCase().includes(searchTerm.toLowerCase()));
+  const fetchServices = async () => {
+      const data = await getProducts('DIGITAL_SERVICE');
+      setServices(data);
+  };
+
+  React.useEffect(() => {
+      fetchServices();
+  }, []);
+
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      setLoading(true);
+      const formData = new FormData(e.currentTarget);
+      formData.append('type', 'DIGITAL_SERVICE');
+      await createProduct(formData);
+      setLoading(false);
+      setIsAddOpen(false);
+      fetchServices();
+  };
+
+  const handleDelete = async (id: string) => {
+      if (confirm('Are you sure?')) {
+          await deleteProduct(id);
+          fetchServices();
+      }
+  };
+
+  const filteredServices = services.filter(p => p.service_name?.toLowerCase().includes(searchTerm.toLowerCase()));
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Digital Services</h1>
-          <p className="text-muted-foreground">Manage services (Gmail, VPS, SEO, etc.)</p>
+          <p className="text-muted-foreground">Manage services (Boosting, Top-up, Aged Emails, etc.)</p>
         </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" /> Add Service
-        </Button>
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <Plus className="mr-2 h-4 w-4" /> Add Service
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Add New Service</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleCreate} className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Service Name</Label>
+                            <Input name="service_name" required placeholder="e.g. Gmail 2018" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Category</Label>
+                            <Input name="category" placeholder="Email" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Delivery Method</Label>
+                            <Input name="delivery_method" placeholder="INSTANT or MANUAL" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Supplier</Label>
+                            <Input name="supplier" required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Modal Price ($)</Label>
+                            <Input name="modal_price" type="number" step="0.01" required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Sell Rec. ($)</Label>
+                            <Input name="sell_price_recommendation" type="number" step="0.01" required />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit" disabled={loading}>Save Service</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
       </div>
 
-       <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-2">
          <div className="relative w-full max-w-sm">
            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
            <Input
-              placeholder="Search services..."
+              placeholder="Search by Service name..."
               className="pl-8"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -48,29 +120,27 @@ export default function ServicesInventoryPage() {
               <TableHead>Delivery</TableHead>
               <TableHead>Supplier</TableHead>
               <TableHead className="text-right">Modal</TableHead>
-              <TableHead className="text-right">Rec. Sell</TableHead>
+              <TableHead className="text-right">Sell Rec.</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {services.map((service) => (
-              <TableRow key={service.id}>
-                <TableCell className="font-medium">{service.service_name}</TableCell>
-                <TableCell>{service.category}</TableCell>
-                <TableCell>
-                    <Badge variant={service.delivery_method === 'INSTANT' ? 'success' : 'default'}>
-                        {service.delivery_method}
-                    </Badge>
-                </TableCell>
-                <TableCell>{service.supplier}</TableCell>
-                <TableCell className="text-right">${service.modal_price}</TableCell>
-                <TableCell className="text-right">${service.sell_price_recommendation}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="sm">Edit</Button>
+            {filteredServices.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell className="font-medium">{item.service_name}</TableCell>
+                <TableCell>{item.category}</TableCell>
+                <TableCell>{item.delivery_method}</TableCell>
+                <TableCell>{item.supplier}</TableCell>
+                <TableCell className="text-right">${item.modal_price}</TableCell>
+                <TableCell className="text-right">${item.sell_price_recommendation}</TableCell>
+                <TableCell className="text-right space-x-2">
+                   <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}>
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
-             {services.length === 0 && (
+             {filteredServices.length === 0 && (
                 <TableRow>
                     <TableCell colSpan={7} className="text-center h-24 text-muted-foreground">
                         No services found.
