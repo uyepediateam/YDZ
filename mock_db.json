@@ -1,0 +1,136 @@
+{
+  "users": [
+    {
+      "id": "user-admin-1",
+      "email": "uyepediateam@gmail.com",
+      "role": "ADMIN",
+      "created_at": "2025-11-29T09:39:21.313Z"
+    },
+    {
+      "id": "user-staff-1",
+      "email": "staff@yanz.com",
+      "role": "STAFF",
+      "created_at": "2025-11-29T09:39:21.313Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-1",
+      "type": "GAME_ACCOUNT",
+      "game_title": "Clash of Clans",
+      "category": "TH14",
+      "account_id": "COC-8821",
+      "account_password_enc": "f65e37fcfd9d2673d523cf3b:fedfdd9437ec99553207a53b9838a11b:1fe18d61242090",
+      "email": "coc8821@gmail.com",
+      "email_password_enc": "32c217ef85f33d3b9a1bbf56:c55803a2782be18336245409a12ebf0d:f858bbf459d1d39aa5b8",
+      "supplier": "Supplier A",
+      "modal_price": 50,
+      "sell_price_recommendation": 120,
+      "product_variables": {
+        "gems": 500,
+        "rank": "Champion"
+      },
+      "notes_enc": "97cd92c7b88d6fb8c7191910:d3824ea375b5e1a7f83d0fc562629cab:8d1354c19e9941e2a51b484cbb048f48cdb232417b4cacd488c12742a7cc7c",
+      "status": "READY",
+      "created_at": "2025-11-29T09:39:21.313Z",
+      "updated_at": "2025-11-29T09:39:21.313Z"
+    },
+    {
+      "id": "prod-2",
+      "type": "GAME_ITEM",
+      "game_title": "Roblox",
+      "category": "Currency",
+      "item_name": "1000 Robux",
+      "sku": "RBX-1K",
+      "supplier": "Supplier B",
+      "stock_quantity": 50,
+      "modal_price": 5,
+      "sell_price_recommendation": 12,
+      "status": "READY",
+      "created_at": "2025-11-29T09:39:21.313Z",
+      "updated_at": "2025-11-29T09:39:21.313Z"
+    },
+    {
+      "id": "prod-3",
+      "type": "DIGITAL_SERVICE",
+      "game_title": "Service",
+      "service_name": "Gmail Aged 2018",
+      "category": "Gmail Aged",
+      "delivery_method": "INSTANT",
+      "modal_price": 2,
+      "sell_price_recommendation": 5,
+      "supplier": "Supplier C",
+      "status": "READY",
+      "created_at": "2025-11-29T09:39:21.313Z",
+      "updated_at": "2025-11-29T09:39:21.313Z"
+    }
+  ],
+  "channels": [
+    {
+      "id": "ch-1",
+      "name": "Direct Sale",
+      "platform_type": "DIRECT",
+      "marketplace_fee_percent": 0,
+      "flat_fee": 0,
+      "ads_fee_percent": 0,
+      "withdrawal_fee": 0,
+      "tax_percent": 0,
+      "is_active": true
+    },
+    {
+      "id": "ch-2",
+      "name": "G2G Marketplace",
+      "platform_type": "MARKETPLACE",
+      "marketplace_fee_percent": 9.99,
+      "flat_fee": 0.3,
+      "ads_fee_percent": 0,
+      "withdrawal_fee": 1,
+      "tax_percent": 0,
+      "is_active": true
+    },
+    {
+      "id": "ch-3",
+      "name": "Facebook Group",
+      "platform_type": "SOCIAL",
+      "marketplace_fee_percent": 0,
+      "flat_fee": 0,
+      "ads_fee_percent": 2,
+      "withdrawal_fee": 0,
+      "tax_percent": 0,
+      "is_active": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-1",
+      "channel_id": "ch-1",
+      "quantity": 1,
+      "sold_price": 120,
+      "net_revenue": 120,
+      "profit": 70,
+      "margin_percent": 140,
+      "fees_breakdown": {
+        "marketplace_fee": 0,
+        "flat_fee": 0,
+        "ads_fee": 0,
+        "withdrawal_fee": 0,
+        "tax": 0
+      },
+      "created_at": "2025-11-28T09:39:21.313Z",
+      "created_by": "user-admin-1",
+      "product_snapshot": {
+        "game_title": "Clash of Clans",
+        "account_id": "COC-8821"
+      }
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log-1",
+      "user_id": "user-admin-1",
+      "action_type": "LOGIN",
+      "target_entity": "System",
+      "timestamp": "2025-11-29T09:39:21.313Z"
+    }
+  ]
+}

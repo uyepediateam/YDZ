@@ -50,7 +50,7 @@ export interface Product {
 
   supplier: string;
   notes_enc?: string;
-  product_variables?: Record<string, any>; // JSON for Gems, Rank, etc.
+  product_variables?: Record<string, unknown>; // JSON for Gems, Rank, etc.
 
   status: ProductStatus;
   created_at: string;
@@ -62,7 +62,7 @@ export interface Order {
   customer_name?: string; // Optional for manual entry
   channel_id: string;
   product_id?: string; // Nullable if manual custom sale
-  product_snapshot?: any; // JSON snapshot of product at time of sale
+  product_snapshot?: Record<string, unknown> | Product; // JSON snapshot of product at time of sale
 
   quantity: number;
   sold_price: number;
